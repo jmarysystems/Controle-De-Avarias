@@ -2,8 +2,8 @@
 // Tabela: avarias (loja_id, produto_id, sku, ean, descricao, fornecedor_id,
 // cod_fornecedor, fornecedor, categoria, valor_unitario, quantidade,
 // valor_total, numero_avaria, data).
-import { sb, listar, criar, atualizar, excluir, traduzErro } from '../api.js?v=20261212a';
-import * as ui from '../ui.js?v=20261212a';
+import { sb, listar, criar, atualizar, excluir, traduzErro } from '../api.js?v=20261212b';
+import * as ui from '../ui.js?v=20261212b';
 
 const TAMANHO = 100;
 const limparTermo = (t) => String(t || '').replace(/[%,()]/g, ' ').trim();
@@ -421,7 +421,7 @@ export async function render(raiz, ctx) {
     try {
       const linhas = await buscarTodasFiltradas();
       if (!linhas.length) return ui.toast('Nenhuma avaria para exportar.', 'erro');
-      const XLSX = await import('../xlsx.full.min.js?v=20261212a');
+      const XLSX = await import('../xlsx.full.min.js?v=20261212b');
       const cabecalho = ['Loja', 'SKU', 'EAN', 'Descrição', 'Fornecedor',
         'Cód. Fornecedor', 'Valor Unitário', 'Quantidade', 'Valor Total',
         'Nº Avaria', 'Data'];
@@ -508,7 +508,7 @@ export async function render(raiz, ctx) {
   }
 
   async function importar(arquivo) {
-    const XLSX = await import('../xlsx.full.min.js?v=20261212a');
+    const XLSX = await import('../xlsx.full.min.js?v=20261212b');
     const buffer = await arquivo.arrayBuffer();
     const livro = XLSX.read(buffer, { type: 'array', cellDates: true });
     const primeira = livro.Sheets[livro.SheetNames[0]];
