@@ -2,8 +2,8 @@
 // Tabela: avarias (loja_id, produto_id, sku, ean, descricao, fornecedor_id,
 // cod_fornecedor, fornecedor, categoria, valor_unitario, quantidade,
 // valor_total, numero_avaria, data).
-import { sb, listar, criar, atualizar, excluir, traduzErro } from '../api.js?v=20261212c';
-import * as ui from '../ui.js?v=20261212c';
+import { sb, listar, criar, atualizar, excluir, traduzErro } from '../api.js?v=20261212d';
+import * as ui from '../ui.js?v=20261212d';
 
 const TAMANHO = 100;
 const limparTermo = (t) => String(t || '').replace(/[%,()]/g, ' ').trim();
@@ -422,7 +422,7 @@ export async function render(raiz, ctx) {
     try {
       const linhas = await buscarTodasFiltradas();
       if (!linhas.length) return ui.toast('Nenhuma avaria para exportar.', 'erro');
-      const XLSX = await import('../xlsx.full.min.js?v=20261212c');
+      const XLSX = await import('../xlsx.full.min.js?v=20261212d');
       const cabecalho = ['Loja', 'SKU', 'EAN', 'Descrição', 'Fornecedor',
         'Cód. Fornecedor', 'Valor Unitário', 'Quantidade', 'Valor Total',
         'Nº Avaria', 'Data'];
@@ -745,7 +745,6 @@ ${insights.map((i) => `<div class="card insight">
 <th>SKU</th><th>EAN</th><th>Descrição do Produto</th><th>Loja</th>
 <th>Fornecedor</th><th class="num">Valor Unitário</th>
 <th class="num">Quantidade</th><th class="num">Valor Total</th>
-<th>Data</th><th>Nº Avaria</th>
 </tr></thead>
 <tbody>
 ${produtos.map((a) => `<tr>
@@ -757,15 +756,12 @@ ${produtos.map((a) => `<tr>
 <td class="num">${ui.esc(moeda(a.valor_unitario))}</td>
 <td class="num">${ui.esc(qtdRelatorio(a.quantidade))}</td>
 <td class="num">${ui.esc(moeda(a.valor_total))}</td>
-<td>${ui.esc(ui.dataBR(a.data))}</td>
-<td>${ui.esc(a.numero_avaria || '—')}</td>
 </tr>`).join('')}
 </tbody>
 <tfoot><tr>
 <td colspan="6">Total (${ui.esc(ui.num(totalRegistros, 0))} registro(s))</td>
 <td class="num">${ui.esc(qtdRelatorio(totalQtd))}</td>
 <td class="num">${ui.esc(moeda(totalValor))}</td>
-<td colspan="2"></td>
 </tr></tfoot>
 </table></div>
 </section>
@@ -885,7 +881,7 @@ desenvolvido para JMarySystems</p>
   }
 
   async function importar(arquivo) {
-    const XLSX = await import('../xlsx.full.min.js?v=20261212c');
+    const XLSX = await import('../xlsx.full.min.js?v=20261212d');
     const buffer = await arquivo.arrayBuffer();
     const livro = XLSX.read(buffer, { type: 'array', cellDates: true });
     const primeira = livro.Sheets[livro.SheetNames[0]];
