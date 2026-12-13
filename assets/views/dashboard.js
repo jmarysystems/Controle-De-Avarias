@@ -1,8 +1,8 @@
 // Dashboard do Controle de Avarias (modelo Dashboard_de_Controle_de_Avarias.html,
 // com dados ao vivo da tabela avarias): KPIs, rosca por loja, resultado por
 // estabelecimento, insights, fornecedores com busca/ordenação e categorias.
-import { sb, listar, traduzErro } from '../api.js?v=20261212d';
-import * as ui from '../ui.js?v=20261212d';
+import { sb, listar, traduzErro } from '../api.js?v=20261212e';
+import * as ui from '../ui.js?v=20261212e';
 
 const moeda = (v) => (Number(v) || 0).toLocaleString('pt-BR', {
   style: 'currency', currency: 'BRL',
@@ -23,7 +23,7 @@ export async function render(raiz, ctx) {
   try {
     for (;;) {
       const { data, error } = await sb.from('avarias')
-        .select('loja_id, fornecedor, categoria, quantidade, valor_total, data')
+        .select('loja_id, cod_fornecedor, fornecedor, categoria, quantidade, valor_total, data')
         .range(avarias.length, avarias.length + 999);
       if (error) throw new Error(traduzErro(error));
       avarias.push(...(data || []));
@@ -65,7 +65,9 @@ export async function render(raiz, ctx) {
   }
 
   const porLoja = agrupar((a) => nomeLoja.get(a.loja_id), 'Sem estabelecimento');
-  const porFornecedor = agrupar((a) => a.fornecedor, 'Sem fornecedor');
+  const porFornecedor = agrupar(
+    (a) => [a.cod_fornecedor, a.fornecedor].filter(Boolean).join(' - '),
+    'Sem fornecedor');
   const porCategoria = agrupar((a) => a.categoria, 'SEM CATEGORIA');
 
   // ---------- KPIs ----------

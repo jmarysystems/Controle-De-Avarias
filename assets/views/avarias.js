@@ -2,8 +2,8 @@
 // Tabela: avarias (loja_id, produto_id, sku, ean, descricao, fornecedor_id,
 // cod_fornecedor, fornecedor, categoria, valor_unitario, quantidade,
 // valor_total, numero_avaria, data).
-import { sb, listar, criar, atualizar, excluir, traduzErro } from '../api.js?v=20261212d';
-import * as ui from '../ui.js?v=20261212d';
+import { sb, listar, criar, atualizar, excluir, traduzErro } from '../api.js?v=20261212e';
+import * as ui from '../ui.js?v=20261212e';
 
 const TAMANHO = 100;
 const limparTermo = (t) => String(t || '').replace(/[%,()]/g, ' ').trim();
@@ -422,7 +422,7 @@ export async function render(raiz, ctx) {
     try {
       const linhas = await buscarTodasFiltradas();
       if (!linhas.length) return ui.toast('Nenhuma avaria para exportar.', 'erro');
-      const XLSX = await import('../xlsx.full.min.js?v=20261212d');
+      const XLSX = await import('../xlsx.full.min.js?v=20261212e');
       const cabecalho = ['Loja', 'SKU', 'EAN', 'Descrição', 'Fornecedor',
         'Cód. Fornecedor', 'Valor Unitário', 'Quantidade', 'Valor Total',
         'Nº Avaria', 'Data'];
@@ -492,12 +492,27 @@ export async function render(raiz, ctx) {
     const termosFornecedor = [termoCodFornecedor, termoFornecedor]
       .map((t) => t.trim()).filter(Boolean);
     let sufixoTitulo = '';
-    if (fornecedoresUnicos.size === 1) {
-      const unico = [...fornecedoresUnicos.values()][0];
-      const rotulo = [unico.codigo, unico.nome].filter(Boolean).join(' ');
+    const listaFornecedores = [...fornecedoresUnicos.values()]
+      .filter((f) => f.codigo || f.nome);
+    // Pesquisa por código: código exato manda no título (o ilike pode
+    // alcançar códigos parecidos, ex.: 249 também casa 1249).
+    const codigoPesquisado = termoCodFornecedor.trim();
+    const exato = codigoPesquisado
+      ? listaFornecedores.find((f) => f.codigo === codigoPesquisado)
+      : null;
+    const escolhido = exato
+      || (listaFornecedores.length === 1 ? listaFornecedores[0] : null);
+    if (escolhido) {
+      const rotulo = [escolhido.codigo, escolhido.nome]
+        .filter(Boolean).join(' - ');
       if (rotulo) sufixoTitulo = ` — ${rotulo}`;
-    } else if (termosFornecedor.length) {
-      sufixoTitulo = ` — ${termosFornecedor.join(' · ')}`;
+    } else if (termosFornecedor.length && listaFornecedores.length) {
+      // Vários fornecedores na pesquisa: código e nome de cada um (até 3).
+      const rotulos = listaFornecedores.slice(0, 3)
+        .map((f) => [f.codigo, f.nome].filter(Boolean).join(' - '));
+      sufixoTitulo = ` — ${rotulos.join(' · ')}`
+        + (listaFornecedores.length > 3
+          ? ` · +${listaFornecedores.length - 3} fornecedor(es)` : '');
     }
     const titulo = `Controle de Avarias${sufixoTitulo}`;
 
@@ -881,7 +896,7 @@ desenvolvido para JMarySystems</p>
   }
 
   async function importar(arquivo) {
-    const XLSX = await import('../xlsx.full.min.js?v=20261212d');
+    const XLSX = await import('../xlsx.full.min.js?v=20261212e');
     const buffer = await arquivo.arrayBuffer();
     const livro = XLSX.read(buffer, { type: 'array', cellDates: true });
     const primeira = livro.Sheets[livro.SheetNames[0]];
