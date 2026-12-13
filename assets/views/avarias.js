@@ -2,8 +2,8 @@
 // Tabela: avarias (loja_id, produto_id, sku, ean, descricao, fornecedor_id,
 // cod_fornecedor, fornecedor, categoria, valor_unitario, quantidade,
 // valor_total, numero_avaria, data).
-import { sb, listar, criar, atualizar, excluir, traduzErro } from '../api.js?v=20261213a';
-import * as ui from '../ui.js?v=20261213a';
+import { sb, listar, criar, atualizar, excluir, traduzErro } from '../api.js?v=20261213b';
+import * as ui from '../ui.js?v=20261213b';
 
 const TAMANHO = 100;
 const limparTermo = (t) => String(t || '').replace(/[%,()]/g, ' ').trim();
@@ -450,7 +450,7 @@ export async function render(raiz, ctx) {
     try {
       const linhas = await buscarTodasFiltradas();
       if (!linhas.length) return ui.toast('Nenhuma avaria para exportar.', 'erro');
-      const XLSX = await import('../xlsx.full.min.js?v=20261213a');
+      const XLSX = await import('../xlsx.full.min.js?v=20261213b');
       const cabecalho = ['Loja', 'SKU', 'EAN', 'Descrição', 'Fornecedor',
         'Cód. Fornecedor', 'Valor Unitário', 'Quantidade', 'Valor Total',
         'Nº Avaria', 'Data'];
@@ -817,6 +817,64 @@ desenvolvido para JMarySystems</p>
 </html>`;
   }
 
+  // -------------------------------- publicação no repositório temporário
+  function base64UTF8(texto) {
+    const bytes = new TextEncoder().encode(texto);
+    let binario = '';
+    const bloco = 8192;
+    for (let i = 0; i < bytes.length; i += bloco) {
+      binario += String.fromCharCode.apply(null, bytes.subarray(i, i + bloco));
+    }
+    return btoa(binario);
+  }
+
+  function carimboData() {
+    const agora = new Date();
+    const dois = (n) => String(n).padStart(2, '0');
+    return `${agora.getFullYear()}${dois(agora.getMonth() + 1)}${dois(agora.getDate())}`
+      + `-${dois(agora.getHours())}${dois(agora.getMinutes())}${dois(agora.getSeconds())}`;
+  }
+
+  async function publicarTemporario(html, prefixo) {
+    const { data, error } = await sb.from('config_publicacao')
+      .select('github_token').eq('id', 1).maybeSingle();
+    if (error || !data?.github_token) {
+      throw new Error('Token de publicação não configurado.');
+    }
+    const nome = `${prefixo}-${carimboData()}.html`;
+    const resposta = await fetch(
+      `https://api.github.com/repos/jmarysystems/temporario/contents/${nome}`, {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${data.github_token}`,
+          Accept: 'application/vnd.github+json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          message: `Relatório ${nome}`,
+          content: base64UTF8(html),
+        }),
+      });
+    if (!resposta.ok) {
+      const erro = await resposta.json().catch(() => ({}));
+      throw new Error(erro.message || `GitHub ${resposta.status}`);
+    }
+    return `https://www.jmarysystems.com.br/temporario/${nome}`;
+  }
+
+  async function esperarPublicacao(url) {
+    const limite = Date.now() + 180000;
+    while (Date.now() < limite) {
+      try {
+        const resposta = await fetch(`${url}?v=${Date.now()}`,
+          { cache: 'no-store' });
+        if (resposta.ok) return true;
+      } catch { /* ainda publicando */ }
+      await new Promise((ok) => { setTimeout(ok, 5000); });
+    }
+    return false;
+  }
+
   async function gerarRelatorio() {
     const botao = raiz.querySelector('#gerar-relatorio');
     // Lê os campos na hora do clique (sem esperar o debounce da pesquisa).
@@ -844,14 +902,15 @@ desenvolvido para JMarySystems</p>
         janela?.close();
         return ui.toast('Nenhuma avaria para gerar relatório', 'erro');
       }
-      const blob = new Blob([gerarHtmlRelatorio(linhas)],
-        { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
+      botao.textContent = 'Publicando relatório…';
+      const url = await publicarTemporario(
+        gerarHtmlRelatorio(linhas), 'controle-avarias');
+      botao.textContent = 'Aguardando publicação…';
+      await esperarPublicacao(url);
       if (janela && !janela.closed) janela.location.href = url;
       else if (!window.open(url, '_blank')) {
-        ui.toast('O navegador bloqueou a nova aba. Permita pop-ups para gerar o relatório.', 'erro');
+        ui.toast(`Relatório publicado: ${url}`, 'ok');
       }
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
     } catch (erro) {
       janela?.close();
       ui.toast(`Erro ao gerar relatório: ${erro.message}`, 'erro');
@@ -925,7 +984,7 @@ desenvolvido para JMarySystems</p>
   }
 
   async function importar(arquivo) {
-    const XLSX = await import('../xlsx.full.min.js?v=20261213a');
+    const XLSX = await import('../xlsx.full.min.js?v=20261213b');
     const buffer = await arquivo.arrayBuffer();
     const livro = XLSX.read(buffer, { type: 'array', cellDates: true });
     const primeira = livro.Sheets[livro.SheetNames[0]];
