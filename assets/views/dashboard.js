@@ -1,8 +1,8 @@
 // Dashboard do Controle de Avarias (modelo Dashboard_de_Controle_de_Avarias.html,
 // com dados ao vivo da tabela avarias): KPIs, rosca por loja, resultado por
 // estabelecimento, insights, fornecedores com busca/ordenação e categorias.
-import { sb, listar, traduzErro } from '../api.js?v=20261212f';
-import * as ui from '../ui.js?v=20261212f';
+import { sb, listar, traduzErro } from '../api.js?v=20261213a';
+import * as ui from '../ui.js?v=20261213a';
 
 const moeda = (v) => (Number(v) || 0).toLocaleString('pt-BR', {
   style: 'currency', currency: 'BRL',

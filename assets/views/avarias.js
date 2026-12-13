@@ -2,8 +2,8 @@
 // Tabela: avarias (loja_id, produto_id, sku, ean, descricao, fornecedor_id,
 // cod_fornecedor, fornecedor, categoria, valor_unitario, quantidade,
 // valor_total, numero_avaria, data).
-import { sb, listar, criar, atualizar, excluir, traduzErro } from '../api.js?v=20261212f';
-import * as ui from '../ui.js?v=20261212f';
+import { sb, listar, criar, atualizar, excluir, traduzErro } from '../api.js?v=20261213a';
+import * as ui from '../ui.js?v=20261213a';
 
 const TAMANHO = 100;
 const limparTermo = (t) => String(t || '').replace(/[%,()]/g, ' ').trim();
@@ -450,7 +450,7 @@ export async function render(raiz, ctx) {
     try {
       const linhas = await buscarTodasFiltradas();
       if (!linhas.length) return ui.toast('Nenhuma avaria para exportar.', 'erro');
-      const XLSX = await import('../xlsx.full.min.js?v=20261212f');
+      const XLSX = await import('../xlsx.full.min.js?v=20261213a');
       const cabecalho = ['Loja', 'SKU', 'EAN', 'Descrição', 'Fornecedor',
         'Cód. Fornecedor', 'Valor Unitário', 'Quantidade', 'Valor Total',
         'Nº Avaria', 'Data'];
@@ -543,6 +543,7 @@ export async function render(raiz, ctx) {
           ? ` · +${listaFornecedores.length - 3} fornecedor(es)` : '');
     }
     const titulo = `Controle de Avarias${sufixoTitulo}`;
+    const unicoFornecedor = !!escolhido;
 
     const filtros = [];
     if (lojaId) filtros.push(nomeLoja.get(lojaId) || 'loja selecionada');
@@ -786,7 +787,7 @@ ${insights.map((i) => `<div class="card insight">
 <div class="scroll"><table>
 <thead><tr>
 <th>SKU</th><th>EAN</th><th>Descrição do Produto</th><th>Loja</th>
-<th>Fornecedor</th><th class="num">Valor Unitário</th>
+${unicoFornecedor ? '' : '<th>Fornecedor</th>'}<th class="num">Valor Unitário</th>
 <th class="num">Quantidade</th><th class="num">Valor Total</th>
 </tr></thead>
 <tbody>
@@ -795,14 +796,14 @@ ${produtos.map((a) => `<tr>
 <td>${ui.esc(a.ean || '—')}</td>
 <td>${ui.esc(a.descricao || '—')}</td>
 <td>${ui.esc(nomeLoja.get(a.loja_id) || '—')}</td>
-<td>${ui.esc([a.cod_fornecedor, a.fornecedor].filter(Boolean).join(' - ') || '—')}</td>
+${unicoFornecedor ? '' : `<td>${ui.esc([a.cod_fornecedor, a.fornecedor].filter(Boolean).join(' - ') || '—')}</td>`}
 <td class="num">${ui.esc(moeda(a.valor_unitario))}</td>
 <td class="num">${ui.esc(qtdRelatorio(a.quantidade))}</td>
 <td class="num">${ui.esc(moeda(a.valor_total))}</td>
 </tr>`).join('')}
 </tbody>
 <tfoot><tr>
-<td colspan="6">Total (${ui.esc(ui.num(totalRegistros, 0))} registro(s))</td>
+<td colspan="${unicoFornecedor ? 5 : 6}">Total (${ui.esc(ui.num(totalRegistros, 0))} registro(s))</td>
 <td class="num">${ui.esc(qtdRelatorio(totalQtd))}</td>
 <td class="num">${ui.esc(moeda(totalValor))}</td>
 </tr></tfoot>
@@ -924,7 +925,7 @@ desenvolvido para JMarySystems</p>
   }
 
   async function importar(arquivo) {
-    const XLSX = await import('../xlsx.full.min.js?v=20261212f');
+    const XLSX = await import('../xlsx.full.min.js?v=20261213a');
     const buffer = await arquivo.arrayBuffer();
     const livro = XLSX.read(buffer, { type: 'array', cellDates: true });
     const primeira = livro.Sheets[livro.SheetNames[0]];
