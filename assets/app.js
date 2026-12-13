@@ -1,9 +1,9 @@
 // Shell: login, layout e rotas (Dashboard e Controle de Avarias).
-import { sb, sair, sessao, meuPerfil, entrar, minhasPermissoes } from './api.js?v=20261212f';
-import { SISTEMA } from './config.js?v=20261212f';
-import * as dashboard from './views/dashboard.js?v=20261212f';
-import * as avarias from './views/avarias.js?v=20261212f';
-import * as ui from './ui.js?v=20261212f';
+import { sb, sair, sessao, meuPerfil, entrar, minhasPermissoes } from './api.js?v=20261213a';
+import { SISTEMA } from './config.js?v=20261213a';
+import * as dashboard from './views/dashboard.js?v=20261213a';
+import * as avarias from './views/avarias.js?v=20261213a';
+import * as ui from './ui.js?v=20261213a';
 
 const app = document.getElementById('app');
 let perfil = null;
