@@ -2,8 +2,8 @@
 // Tabela: avarias (loja_id, produto_id, sku, ean, descricao, fornecedor_id,
 // cod_fornecedor, fornecedor, categoria, valor_unitario, quantidade,
 // valor_total, numero_avaria, data).
-import { sb, listar, criar, atualizar, excluir, traduzErro } from '../api.js?v=20261212e';
-import * as ui from '../ui.js?v=20261212e';
+import { sb, listar, criar, atualizar, excluir, traduzErro } from '../api.js?v=20261212f';
+import * as ui from '../ui.js?v=20261212f';
 
 const TAMANHO = 100;
 const limparTermo = (t) => String(t || '').replace(/[%,()]/g, ' ').trim();
@@ -78,6 +78,8 @@ export async function render(raiz, ctx) {
           <button type="button" class="botao-pequeno" id="gerar-relatorio">Gerar Relatório</button>
         </div>
       </div>
+      <div id="fornecedor-titulo" hidden
+        style="font-size:20px;font-weight:800;margin:2px 0 10px"></div>
       <input type="file" id="arquivo" accept=".xlsx,.xls,.csv" hidden>
       <div id="tabela"><div class="carregando">Carregando…</div></div>
       <div id="mais" style="margin-top:12px"></div>
@@ -85,6 +87,7 @@ export async function render(raiz, ctx) {
 
   const alvo = raiz.querySelector('#tabela');
   const resumo = raiz.querySelector('#resumo');
+  const fornecedorTitulo = raiz.querySelector('#fornecedor-titulo');
   const alvoMais = raiz.querySelector('#mais');
 
   function montarQuery() {
@@ -125,6 +128,31 @@ export async function render(raiz, ctx) {
   }
 
   function desenhar() {
+    // Pesquisa por fornecedor (código ou descrição): mostra código e nome
+    // dele em destaque abaixo de "Avarias", como no Produtos por Fornecedor.
+    const pesquisandoFornecedor = termoCodFornecedor.trim()
+      || termoFornecedor.trim();
+    let rotuloFornecedor = '';
+    if (pesquisandoFornecedor && carregadas.length) {
+      const unicos = new Map();
+      for (const a of carregadas) {
+        const codigo = String(a.cod_fornecedor || '').trim();
+        const nome = String(a.fornecedor || '').trim();
+        if (codigo || nome) unicos.set(`${codigo}||${nome}`, { codigo, nome });
+      }
+      const lista = [...unicos.values()];
+      const exato = termoCodFornecedor.trim()
+        ? lista.find((f) => f.codigo === termoCodFornecedor.trim())
+        : null;
+      const escolhido = exato || (lista.length === 1 ? lista[0] : null);
+      if (escolhido) {
+        rotuloFornecedor = [escolhido.codigo, escolhido.nome]
+          .filter(Boolean).join(' ');
+      }
+    }
+    fornecedorTitulo.textContent = rotuloFornecedor;
+    fornecedorTitulo.hidden = !rotuloFornecedor;
+
     const totalValor = carregadas.reduce((s, a) => s + (Number(a.valor_total) || 0), 0);
     resumo.textContent = `${ui.num(carregadas.length, 0)} avaria(s) carregada(s)`
       + `${temMais ? ' — há mais' : ''} · ${moeda(totalValor)}`;
@@ -422,7 +450,7 @@ export async function render(raiz, ctx) {
     try {
       const linhas = await buscarTodasFiltradas();
       if (!linhas.length) return ui.toast('Nenhuma avaria para exportar.', 'erro');
-      const XLSX = await import('../xlsx.full.min.js?v=20261212e');
+      const XLSX = await import('../xlsx.full.min.js?v=20261212f');
       const cabecalho = ['Loja', 'SKU', 'EAN', 'Descrição', 'Fornecedor',
         'Cód. Fornecedor', 'Valor Unitário', 'Quantidade', 'Valor Total',
         'Nº Avaria', 'Data'];
@@ -896,7 +924,7 @@ desenvolvido para JMarySystems</p>
   }
 
   async function importar(arquivo) {
-    const XLSX = await import('../xlsx.full.min.js?v=20261212e');
+    const XLSX = await import('../xlsx.full.min.js?v=20261212f');
     const buffer = await arquivo.arrayBuffer();
     const livro = XLSX.read(buffer, { type: 'array', cellDates: true });
     const primeira = livro.Sheets[livro.SheetNames[0]];
