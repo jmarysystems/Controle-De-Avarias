@@ -1,5 +1,5 @@
 // Shell: login, layout e rotas (Dashboard e Controle de Avarias).
-import { sb, sair, sessao, meuPerfil, entrar, minhasPermissoes } from './api.js?v=20261220a';
+import { sb, sair, sessao, meuPerfil, entrar, minhasPermissoes } from './api.js?v=20261223j';
 import { SISTEMA } from './config.js?v=20261220a';
 import * as dashboard from './views/dashboard.js?v=20261220a';
 import * as avarias from './views/avarias.js?v=20261220a';
